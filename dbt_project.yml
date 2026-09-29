@@ -1,0 +1,26 @@
+name: austin_311
+version: "1.0.0"
+config-version: 2
+profile: austin_311
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Austin's fiscal year runs Oct 1 - Sep 30 and is named for the year it ends
+  fiscal_year_start_month: 10
+
+models:
+  austin_311:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts

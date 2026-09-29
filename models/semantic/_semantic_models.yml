@@ -1,0 +1,93 @@
+version: 2
+
+# Metrics are defined once here so every consumer (Tableau extracts, ad hoc queries,
+# `dbt sl` / `mf query`) uses the same definitions.
+
+semantic_models:
+  - name: service_requests
+    description: 311 service requests at one row per request.
+    model: ref('fct_service_requests')
+    defaults:
+      agg_time_dimension: created_at
+    entities:
+      - name: service_request
+        type: primary
+        expr: service_request_id
+      - name: request_type
+        type: foreign
+        expr: request_type
+    dimensions:
+      - name: created_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: closed_at
+        type: time
+        type_params:
+          time_granularity: day
+      - name: department
+        type: categorical
+      - name: intake_channel
+        type: categorical
+      - name: status
+        type: categorical
+      - name: council_district
+        type: categorical
+      - name: created_fiscal_year
+        type: categorical
+      - name: is_closed
+        type: categorical
+    measures:
+      - name: requests
+        description: Count of service requests.
+        agg: count
+        expr: service_request_id
+      - name: closed_requests
+        agg: sum
+        expr: case when is_closed then 1 else 0 end
+      - name: resolution_hours_sum
+        agg: sum
+        expr: resolution_hours
+      - name: requests_with_valid_resolution
+        agg: count
+        expr: resolution_hours
+      - name: median_resolution_hours
+        agg: median
+        expr: resolution_hours
+
+metrics:
+  - name: requests
+    label: Requests opened
+    type: simple
+    type_params:
+      measure: requests
+
+  - name: closed_requests
+    label: Requests closed
+    type: simple
+    type_params:
+      measure: closed_requests
+
+  - name: closure_rate
+    label: Closure rate
+    description: Share of opened requests that have been closed.
+    type: ratio
+    type_params:
+      numerator: closed_requests
+      denominator: requests
+
+  - name: avg_resolution_hours
+    label: Average hours to resolve
+    description: Mean hours from open to close, excluding requests with invalid close dates.
+    type: ratio
+    type_params:
+      numerator:
+        name: resolution_hours_sum
+      denominator:
+        name: requests_with_valid_resolution
+
+  - name: median_resolution_hours
+    label: Median hours to resolve
+    type: simple
+    type_params:
+      measure: median_resolution_hours

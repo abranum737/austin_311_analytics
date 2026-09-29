@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: austin_311
+    description: Austin 311 Public Data (data.austintexas.gov, dataset xwdj-i9he), landed as append-only NDJSON by ingest/extract_311.py.
+    tables:
+      - name: raw_service_requests
+        description: Every version of every service request pulled by the extractor. The same request appears again each time it is updated.
+        meta:
+          external_location: "read_json('data/raw/*.ndjson', format='newline_delimited', union_by_name=true, sample_size=-1)"
+        loaded_at_field: "try_cast(_loaded_at as timestamp)"
+        freshness:
+          warn_after: { count: 2, period: day }
+          error_after: { count: 7, period: day }

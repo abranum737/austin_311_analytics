@@ -1,0 +1,12 @@
+version: 2
+metrics:
+  - name: resolution_hours_sum
+    label: Total resolution hours
+    type: simple
+    type_params:
+      measure: resolution_hours_sum
+  - name: requests_with_valid_resolution
+    label: Requests with a valid resolution time
+    type: simple
+    type_params:
+      measure: requests_with_valid_resolution

@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: fct_service_requests
+    description: One row per 311 service request with time dimensions, resolution time, and data-quality flags.
+    columns:
+      - name: service_request_id
+        data_tests: [unique, not_null]
+      - name: request_type
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_request_types')
+                field: request_type
+      - name: resolution_hours
+        description: Hours from creation to close. Null when open or when the close date precedes the create date.
+      - name: has_invalid_close_date
+        description: True when the source close date is earlier than the create date.
+
+  - name: dim_request_types
+    description: One row per request type.
+    columns:
+      - name: request_type
+        data_tests: [unique, not_null]
+
+  - name: agg_daily_requests
+    description: Daily request counts by district, department, type, and channel. Published to Tableau.
+
+  - name: metricflow_time_spine
+    description: Daily date spine for the semantic layer.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day

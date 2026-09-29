@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_311__service_requests
+    description: Latest version of each 311 service request, with typed columns and consistent names.
+    columns:
+      - name: service_request_id
+        description: 311 service request number (sr_number).
+        data_tests: [unique, not_null]
+      - name: request_type
+        description: What the resident reported, e.g. "Loose Dog" or "Pothole Repair".
+        data_tests: [not_null]
+      - name: department
+        description: City department responsible for the request.
+      - name: intake_channel
+        description: How the request arrived (phone, app, web, etc.).
+      - name: status
+        description: Current status of the request.
+        data_tests: [not_null]
+      - name: created_at
+        data_tests: [not_null]
+      - name: council_district
+        description: Austin City Council district (1-10).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+              config:
+                where: "council_district is not null"
+                severity: warn
