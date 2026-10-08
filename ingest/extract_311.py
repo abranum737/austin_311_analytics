@@ -80,7 +80,7 @@ def main() -> None:
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     since = args.since or current_watermark() or DEFAULT_START
-    where = f"sr_updated_date > '{since}'"
+    where = f"sr_updated_date >= '{since}'"
     print(f"Extracting records where {where}")
 
     session = requests.Session()
