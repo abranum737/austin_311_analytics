@@ -4,6 +4,7 @@ Export dbt marts to CSV for Tableau Public (which can't connect to DuckDB direct
 Outputs to data/export/:
   agg_daily_requests.csv        - daily counts by district, department, type, channel
   dim_request_types.csv         - request type lookup
+  service_requests_fy2023.csv   - request-level rows from FY2023 (for medians)
   service_requests_last_365.csv - request-level rows for the past year (for the map)
 """
 
@@ -15,8 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPORT_DIR = ROOT / "data" / "export"
 
 QUERIES = {
-    "agg_daily_requests": "select * from marts.agg_daily_requests order by created_date",
+    # FY2023 onward only: earlier years are incomplete (see README, "Complete history starts in FY2023").
+    "agg_daily_requests": "select * from marts.agg_daily_requests where created_fiscal_year >= 2023 order by created_date",
     "dim_request_types": "select * from marts.dim_request_types order by request_type",
+    # Request-level rows (no coordinates) so Tableau can compute true medians by fiscal year.
+    "service_requests_fy2023": """
+        select service_request_id, request_type, department, intake_channel, status,
+               council_district, created_fiscal_year, created_at, closed_at, resolution_hours
+        from marts.fct_service_requests
+        where created_fiscal_year >= 2023
+    """,
     "service_requests_last_365": """
         select service_request_id, request_type, department, intake_channel, status,
                council_district, latitude, longitude, created_at, closed_at, resolution_hours

@@ -9,3 +9,4 @@ logs/
 .venv/
 .env
 .user.yml
+.DS_Store
