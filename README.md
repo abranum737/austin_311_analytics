@@ -82,7 +82,7 @@ that looked plausible on screen:
 | KPI median calculations typed as whole numbers, silently dropping decimals | FY2025 median "no change" vs. prior year | ▲0.4% (25.5 → 25.6 hrs) | Set the calculated fields to decimal |
 | Closure-rate change not scaled to points | ▲0.0 pts for FY2025 | ▼0.3 pts | Multiply the difference by 100 |
 | Missing parentheses: `latest − prior × 100` | ▼98.5 pts | ▼1.2 pts (FY2026) | `(latest − prior) × 100` |
-| Top 15 request types ranked before the year filter applied | A type with 2 requests in the "top 15" | Ranking within the selected year | Made the year filter a context filter |
+| Top request types ranked before the year filter applied | A type with 2 requests in the top-types list | Ranking within the selected year | Made the year filter a context filter |
 | A filter control removed from the dashboard kept filtering its sheet | District 6 median of 1,647 hrs (storm debris only) | 214 hrs, all request types, FY2023 | Removed the hidden filter |
 | A fixed citywide value summed across rows | Reference line in the wrong place | Citywide median | Aggregate with MIN, not SUM |
 
